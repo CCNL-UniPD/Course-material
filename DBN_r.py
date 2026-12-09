@@ -1,8 +1,8 @@
 """
-Deep Belief Network (DBN) with Iterative Training
+Computational Cognitive Neuroscience Lab (CCN), University of Padova
+Deep Belief Network with Iterative Training (iDBN)
 --------------------------------------------------
-Iterative DBN implementation (Zambra, Testolin, & Zorzi, 2022) with support
-for layer-specific sparsity targets matching MATLAB deeptrain_GPU.m.
+Iterative DBN (Zambra, Testolin, & Zorzi, 2023, Cognitive Computation) - 
 """
 
 import pickle
@@ -26,10 +26,10 @@ class DBN:
         initial_momentum=0.5,
         final_momentum=0.9,
         weight_decay=0.0002,
-        weight_std=0.1,            # Matches MATLAB: vishid = 0.1 * randn
+        weight_std=0.1,            
         xavier_init=False,
-        sparsity_target_L3=0.05,   # Matches MATLAB: spars_factor = 0.05 on Layer 3
-        sparsity_rate_L3=0.1,     # Matches MATLAB: epsilonhb = 0.1
+        sparsity_target_L3=0.05,   
+        sparsity_rate_L3=0.1,     
         increase_to_cd_k=False,
         use_gpu=False,
     ):
@@ -56,7 +56,7 @@ class DBN:
         self.rbm_layers = []
 
         for i in range(len(hidden_units)):
-            # Apply sparsity penalty to layer 3 (index 2), matching MATLAB deeptrain_GPU.m
+            # Apply sparsity penalty to layer 3 (index 2)
             is_layer3 = (i == 2)
             sp_target = sparsity_target_L3 if is_layer3 else None
             sp_rate = sparsity_rate_L3 if is_layer3 else 0.0
@@ -89,7 +89,7 @@ class DBN:
     def train_static(self, train_data, train_labels, num_epochs, batch_size):
         """
         Iterative training: all RBM layers are updated together in a single
-        bottom-up pass per mini-batch.
+        bottom-up pass 
         """
         print(f"\n{'='*60}")
         print("Starting ITERATIVE training")
