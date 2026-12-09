@@ -1,9 +1,9 @@
 """
+Computational Cognitive Neuroscience Lab (CCNL) 
+University of Padova, Italy
 Restricted Boltzmann Machine (RBM) in PyTorch
 ---------------------------------------------
-Implementation aligned with Zorzi lab MATLAB code (deeptrain_GPU.m / rbm_GPU.m).
-Supports explicit biological sparsity penalty and initial weight scaling.
-Uses standard (Hinton/MATLAB) momentum: v = m * v + lr * grad.
+Implementation aligned with Hinton / CCNL MATLAB code
 """
 
 import math
@@ -23,10 +23,10 @@ class RBM:
         learning_rate=0.05,
         momentum=0.5,
         weight_decay=0.0002,
-        weight_std=0.1,         # Matches MATLAB: vishid = 0.1 * randn
+        weight_std=0.1,         
         xavier_init=False,
-        sparsity_target=None,   # e.g. 0.05 for Layer 3 (Zorzi lab: spars_factor = 0.05)
-        sparsity_rate=0.1,      # Penalty multiplier (Zorzi lab: epsilonhb = 0.1)
+        sparsity_target=None,   # e.g. 0.05 for Layer 3 
+        sparsity_rate=0.1,      # Penalty multiplier 
         use_gpu=False,
     ):
         self.visible_units = visible_units
@@ -44,7 +44,7 @@ class RBM:
             "cuda" if use_gpu and torch.cuda.is_available() else "cpu"
         )
 
-        # Weight initialization matching MATLAB's 0.1 * randn
+        # Weight initialization
         if xavier_init:
             std = math.sqrt(2.0 / (visible_units + hidden_units))
             init_w = torch.randn(visible_units, hidden_units, device=self.device) * std
@@ -97,7 +97,7 @@ class RBM:
     def contrastive_divergence(self, v_data, k=1, return_hidden=False):
         """
         Perform k-step Contrastive Divergence (CD-k) with optional sparsity penalty
-        and standard (Hinton/MATLAB) momentum.
+        and standard momentum.
         """
         v_data = v_data.to(self.device)
         batch_size = v_data.size(0)
@@ -122,7 +122,7 @@ class RBM:
         dv_bias = (v_data - v_prob_neg).mean(dim=0)
         dh_bias = (h_prob_pos - h_prob_neg).mean(dim=0)
 
-        # 4. Standard Hinton/MATLAB momentum update: v = momentum * v + lr * grad
+        # 4. Standard Hinton momentum update: v = momentum * v + lr * grad
         self.W_momentum.mul_(self.momentum).add_(dW, alpha=self.learning_rate)
         self.v_bias_momentum.mul_(self.momentum).add_(dv_bias, alpha=self.learning_rate)
         self.h_bias_momentum.mul_(self.momentum).add_(dh_bias, alpha=self.learning_rate)
@@ -131,7 +131,7 @@ class RBM:
         self.v_bias.data.add_(self.v_bias_momentum)
         self.h_bias.data.add_(self.h_bias_momentum)
 
-        # 5. Sparsity penalty (directly matches MATLAB deeptrain_GPU.m lines 73-79)
+        # 5. Sparsity penalty
         if self.sparsity_target is not None:
             Q = h_prob_pos.mean(dim=0)  # average activation per hidden unit
             if Q.mean() > self.sparsity_target:
