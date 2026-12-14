@@ -8,7 +8,7 @@ Iterative DBN (Zambra, Testolin, & Zorzi, 2023, Cognitive Computation) -
 import pickle
 import torch
 from torch.utils.data import TensorDataset, DataLoader
-from RBM import RBM
+from RBM_r import RBM
 
 
 class DBN:
